@@ -60,8 +60,9 @@ const deliveryApiProxy = (apiProxy: httpProxy<IncomingMessage, ServerResponse<In
   app.all(
     [
       '/api/delivery/{*splat}',
-      '/api/forms/{*splat}',
       '/api/image/{*splat}',
+      '/api/forms/{*splat}',
+      '/api/management/projects/:projectId/forms/:formId/files', // forms file upload API, e.g. /api/management/projects/website/forms/myForm/files
       '/authenticate/{*splat}',
     ],
     (req, res) => {
