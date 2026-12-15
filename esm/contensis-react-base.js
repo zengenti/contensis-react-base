@@ -929,7 +929,9 @@ const reverseProxies = (app, reverseProxyPaths = []) => {
 };
 const deliveryApiProxy = (apiProxy, app) => {
   // This is just here to stop cors requests on localhost. In Production this is mapped using varnish.
-  app.all(['/api/delivery/{*splat}', '/api/forms/{*splat}', '/api/image/{*splat}', '/authenticate/{*splat}'], (req, res) => {
+  app.all(['/api/delivery/{*splat}', '/api/image/{*splat}', '/api/forms/{*splat}', '/api/management/projects/:projectId/forms/:formId/files',
+  // forms file upload API, e.g. /api/management/projects/website/forms/myForm/files
+  '/authenticate/{*splat}'], (req, res) => {
     console.log(`[apiProxy] "${req.method} ${shorten(req.url)}" target: ${servers$1.alias}`);
     apiProxy.web(req, res, {
       target: deliveryApiHostname,
