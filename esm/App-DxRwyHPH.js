@@ -21,7 +21,7 @@ import { s as selectCurrentLanguage, a as selectDictionary, c as selectLocaleRou
 import { i as isSSR } from './CookieConstants-YLzXsjzH.js';
 import { o as selectUserIsAuthenticated, c as selectClientCredentials } from './selectors-BlkOXbMw.js';
 import { e as getLoginReturnPath, c as currentHref, k as hasDeliveryReloadFor, u as refreshSession, n as idpRouteError, g as getAccessDeniedRoute, l as idpAnonymousRouteSaga, D as DELIVERY_GUARD, w as rememberDeliveryReload, G as GENERIC_ERROR_MESSAGE, o as idpRouteSessionSaga, d as findContentTypeMapping, j as handleRequiresLoginSaga, L as LoginHelper, i as getSearchOptions, p as logError, f as fetchOnce, m as idpChangePasswordSaga, h as getManagementApiClient, q as loginSagas } from './ChangePassword.container-BSlA39xi.js';
-import './sagas-CSIAsYYV.js';
+import './sagas-DzL2GmLa.js';
 import 'reselect';
 import 'immer';
 import 'deep-equal';
@@ -1515,4 +1515,4 @@ const AppRoot = props => {
 };
 
 export { AppRoot as A, browserHistory as b, createLocaleRoutes as c, history$1 as h, pickProject as p, rootSaga as r };
-//# sourceMappingURL=App-Ds4vhb4e.js.map
+//# sourceMappingURL=App-DxRwyHPH.js.map
