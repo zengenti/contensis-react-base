@@ -159,7 +159,10 @@ const queryParamsTemplate = {
       []
     ) as WeightedSearchField[];
     const deduped = wsf.filter(
-      (v, i, a) => a.findIndex(t => t.fieldId === v.fieldId) === i
+      (v, i, a) =>
+        a.findIndex(
+          t => t.fieldId === v.fieldId && t.operator === v.operator
+        ) === i
     );
     return deduped;
     // return wsf;

@@ -481,11 +481,11 @@ export const termExpressions = (
         'contains',
         f.weight
       );
-    const freeTextOp = (f: WeightedSearchField, term: string) =>
+    const freeTextDefaultOp = (f: WeightedSearchField, term: string) =>
       fieldExpression(
         f.fieldId,
         fixFreeTextForElastic(term),
-        'freeText',
+        f.operator as FieldOperators ?? 'freeText',
         f.weight,
         f.fuzzySearch ?? fuzzySearch
       );
@@ -504,15 +504,15 @@ export const termExpressions = (
         ) {
           fieldOperators.push(...containsOp(wsf, modifiedSearchTerm));
         } else {
-          if ([Fields.entryTitle].includes(wsf.fieldId)) {
+          if ([Fields.entryTitle].includes(wsf.fieldId) && !wsf.operator) {
             fieldOperators.push(
               Op.or(
                 ...containsOp(wsf, modifiedSearchTerm),
-                ...freeTextOp(wsf, modifiedSearchTerm)
+                ...freeTextDefaultOp(wsf, modifiedSearchTerm)
               )
             );
           } else {
-            fieldOperators.push(...freeTextOp(wsf, modifiedSearchTerm));
+            fieldOperators.push(...freeTextDefaultOp(wsf, modifiedSearchTerm));
           }
         }
       }

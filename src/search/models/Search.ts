@@ -161,7 +161,7 @@ export type SearchQueryParams = {
   versionStatus?: 'latest' | 'published';
   /** An array of webpageTemplates to search over (sys.dataFormat == 'webpage'); Prefix an entry with a "!" to exclude that webpage template from the search */
   webpageTemplates?: string[];
-  /** An array of WeightedSearchField to include in the search query */
+  /** An array of specific search fields and their associated weights to include in the search query that overrides default (suggested) search fields. */
   weightedSearchFields?: WeightedSearchField[];
 };
 
@@ -183,6 +183,14 @@ export type CustomWhereClause = (
   | { or: WhereClause[] }
 )[];
 
+/* WeightedSearchFieldOperators is a cosmetic list that restricts the allowed operator overrides for weighted search fields (freeText omitted as it is the default operator) */
+export type WeightedSearchFieldOperators = 'contains'| 'endsWith' | 'equalTo' | 'exists' | 'startsWith';
+
+/**
+ * Define a search field and its associated weight for the search query.
+ * The default operator for evaluating fields in the search query is `freeText`.
+ * Some system fieldIds (if specified here) default to use `contains` where `freeText` isn't appropriate.
+ */
 export type WeightedSearchField = {
   /** The id of the field to query against */
   fieldId: string;
@@ -190,6 +198,8 @@ export type WeightedSearchField = {
   weight: number;
   /** Per-field fuzzy search override. Falls back to global fuzzySearch when omitted. */
   fuzzySearch?: boolean;
+  /** Override the default `freeText` operator when evaluating this field in the search query. */
+  operator?: WeightedSearchFieldOperators;
 };
 
 /**
