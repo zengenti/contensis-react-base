@@ -34,7 +34,7 @@ declare let window: Window &
 type ReduxAppStore = Store<AppState, Action>;
 type PatchedRunSaga = (sagas: Effect[] | (() => Generator)) => Task;
 
-type ReduxSagaAppStore = ReduxAppStore & {
+export type ReduxSagaAppStore = ReduxAppStore & {
   runSaga: PatchedRunSaga;
   close: () => void;
   initialSagas: Set<any>; // Track initial sagas
@@ -47,6 +47,16 @@ type ReduxSagaAppStore = ReduxAppStore & {
  * that are re-injected client-side */
 export const stubReducer = (state = null) => state;
 
+/**
+ * @deprecated The last created store. In a browser there is only ever one store.
+ * In SSR, every request creates a store on the server and sets this same global reference,
+ * so during SSR it can belong to another request. 
+ * 
+ * Use the store that is scoped only to the current request we are running in:
+ * `yield getContext('store')` in a saga, or `useStore()` in a component.
+ *
+ * Exported publicly as `store` from `@zengenti/contensis-react-base/redux` and is NOT safe for SSR usage.
+ */
 export let reduxStore: ReduxSagaAppStore;
 
 export default async (
@@ -167,6 +177,9 @@ export default async (
     store.runSaga = patchedRunSaga; // Assign patched runSaga to the store
     store.close = () => store.dispatch(END);
     store.initialSagas = initialSagas; // Store the initial sagas set
+
+    // Allows sagas to find the exact store they run in with `getContext('store')`
+    sagaMiddleware.setContext({ store });
 
     return store;
   };

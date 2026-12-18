@@ -6,13 +6,13 @@ import {
 import { Request, Response } from 'express';
 import React, { ClassType, Component, ComponentClass } from 'react';
 import { CookiesProvider } from 'react-cookie';
-import { HelmetProvider, HelmetServerState } from 'react-helmet-async';
+import { HelmetProvider } from 'react-helmet-async';
 import { Provider as ReduxProvider } from 'react-redux';
 import { StaticRouter } from 'react-router-dom/server';
 import { ServerStyleSheet } from 'styled-components';
 import Cookies from 'universal-cookie';
-import { AppRoutes, SSRAccessMethod, WithEvents } from '~/models';
-import { reduxStore } from '~/redux/store/store';
+import type { AppRoutes, SSRAccessMethod, WithEvents } from '~/models';
+import type { ReduxSagaAppStore } from '~/redux/store/store';
 import { HttpContext, HttpContextValues } from '~/routing/httpContext';
 import { SSRContextProvider } from '~/util';
 
@@ -22,7 +22,7 @@ export type SSRJsxProducerProps = {
     loadable: { extractor: ChunkExtractor };
     cookies?: Cookies;
     helmet: Record<string, unknown>;
-    redux: typeof reduxStore;
+    redux: ReduxSagaAppStore;
     httpContext: HttpContextValues;
     router: {
       url: string;
