@@ -1,9 +1,9 @@
-import { n as navigation$2, v as version$1, G as GET_NODE_TREE } from './store-BheQrGTj.js';
-export { r as store } from './store-BheQrGTj.js';
+import { n as navigation$2, v as version$1, G as GET_NODE_TREE } from './store-DASdm5DA.js';
+export { r as store } from './store-DASdm5DA.js';
 import { N as routing$1, B as action, K as routing$2, M as routing$3 } from './selectors-B0OTKlis.js';
 export { E as getIn, F as getJS } from './selectors-B0OTKlis.js';
-import { v as version$2, n as navigation$3 } from './version-6s_MZjaL.js';
-export { i as injectReducer, a as injectRedux, b as injectSaga, u as useInjectRedux } from './version-6s_MZjaL.js';
+import { v as version$2, n as navigation$3 } from './version-DGRzhPO9.js';
+export { i as injectReducer, a as injectRedux, b as injectSaga, u as useInjectRedux } from './version-DGRzhPO9.js';
 import { v as version$3 } from './version-8ebo2G39.js';
 import 'redux';
 import 'redux-thunk';
@@ -16,6 +16,8 @@ import '@redux-saga/core/effects';
 import 'reselect';
 import 'jsonpath-mapper';
 import 'query-string';
+import 'react';
+import 'react-redux';
 
 var types = {
   navigation: navigation$2,

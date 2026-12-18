@@ -1,8 +1,8 @@
 'use strict';
 
-var store = require('./store-BOyffVFp.js');
+var store = require('./store-DL-WeJyM.js');
 var selectors$1 = require('./selectors-BT_exexK.js');
-var version$1 = require('./version-C74W3lwG.js');
+var version$1 = require('./version-DYi2KQBn.js');
 var version$2 = require('./version-CJynOae6.js');
 require('redux');
 require('redux-thunk');
@@ -15,6 +15,8 @@ require('@redux-saga/core/effects');
 require('reselect');
 require('jsonpath-mapper');
 require('query-string');
+require('react');
+require('react-redux');
 
 var types = {
   navigation: store.navigation,

@@ -3,8 +3,8 @@ import { Request, Response } from 'express';
 import React from 'react';
 import { ServerStyleSheet } from 'styled-components';
 import Cookies from 'universal-cookie';
-import { AppRoutes, SSRAccessMethod, WithEvents } from "../../models";
-import { reduxStore } from "../../redux/store/store";
+import type { AppRoutes, SSRAccessMethod, WithEvents } from "../../models";
+import type { ReduxSagaAppStore } from "../../redux/store/store";
 import { HttpContextValues } from "../../routing/httpContext";
 export type SSRJsxProducerProps = {
     /** Providers enrich the JSX */
@@ -14,7 +14,7 @@ export type SSRJsxProducerProps = {
         };
         cookies?: Cookies;
         helmet: Record<string, unknown>;
-        redux: typeof reduxStore;
+        redux: ReduxSagaAppStore;
         httpContext: HttpContextValues;
         router: {
             url: string;

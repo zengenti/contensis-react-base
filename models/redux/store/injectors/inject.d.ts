@@ -1,24 +1,30 @@
 import { Reducer } from "../../../../node_modules/redux";
 import { Effect } from 'redux-saga/effects';
-export declare const injectReducer: ({ key, reducer }: {
+import { type ReduxSagaAppStore } from '../store';
+type ReducerInjection = {
     key: string;
     reducer: Reducer;
-}, store?: import("../../../../node_modules/redux").Store<import("../../..").AppState, import("../../../../node_modules/redux").Action, unknown> & {
-    runSaga: (sagas: Effect[] | (() => Generator)) => import("redux-saga").Task;
-    close: () => void;
-    initialSagas: Set<any>;
-    injectedReducers: any;
-    injectedSagas: any;
-    createReducer: (injectedReducers?: any) => Reducer<import("../../..").AppState>;
-}) => void;
-export declare const injectSaga: ({ key, saga }: {
+};
+type SagaInjection = {
     key: string;
     saga: Effect[];
-}, store?: import("../../../../node_modules/redux").Store<import("../../..").AppState, import("../../../../node_modules/redux").Action, unknown> & {
-    runSaga: (sagas: Effect[] | (() => Generator)) => import("redux-saga").Task;
-    close: () => void;
-    initialSagas: Set<any>;
-    injectedReducers: any;
-    injectedSagas: any;
-    createReducer: (injectedReducers?: any) => Reducer<import("../../..").AppState>;
-}) => void;
+};
+type InjectReducer = {
+    (injection: ReducerInjection, store: ReduxSagaAppStore): void;
+    /** @deprecated Add a `store` argument to prevent request bleed in SSR */
+    (injection: ReducerInjection): void;
+};
+type InjectSaga = {
+    (injection: SagaInjection, store: ReduxSagaAppStore): void;
+    /** @deprecated Add a `store` argument to prevent request bleed in SSR */
+    (injection: SagaInjection): void;
+};
+/**
+ * Adds a reducer to `store` under `key`, unless the same reducer is already there.
+ */
+export declare const injectReducer: InjectReducer;
+/**
+ * Add the `saga` to the `store` under the `key`, unless a saga is already running under that key.
+ */
+export declare const injectSaga: InjectSaga;
+export {};
