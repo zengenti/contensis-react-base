@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.1.1](https://github.com/zengenti/contensis-react-base/compare/v4.1.0...v4.1.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* redux injection issues in SSR - deprecated bare imports of `store` and converted `useInjectRedux` to a proper hook that gets the request-scoped store, all redux injections should provide a store that is scoped to the current request and call-sites where this is not the case are marked deprecated ([d212ae4](https://github.com/zengenti/contensis-react-base/commit/d212ae43cc2edb88c6441270287f8faf244de20d))
+* weighted search field config can override the default freeText operator allowing results to be ranked higher for exact field matches ([81778b0](https://github.com/zengenti/contensis-react-base/commit/81778b0bb555f3ed725a2190041dbf250222120c))
+
 ## [4.1.0](https://github.com/zengenti/contensis-react-base/compare/v4.0.0...v4.1.0) (2026-12-02)
 
 
