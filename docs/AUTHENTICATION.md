@@ -66,6 +66,8 @@ export const groups = {
 export const access = {
   signedIn: true,
   staff: [groups.staff],
+  student: [groups.student],
+  external: [groups.external],
   staffAndStudents: [groups.staff, groups.student],
   everyone: [groups.staff, groups.student, groups.external],
 } satisfies Record<string, RequireLogin>;
@@ -192,26 +194,26 @@ const AccessDenied = () => {
 export default AccessDenied;
 ```
 
-## 5. Register the auth routes
+## 5. Register the account routes
 
 Both pages are static routes with `fetchNode: false`, so the app does not load a Site View node's content for them. Keep it that way for the access denied page: on a site using scoped access tokens, a page that fetches content would request the token again and redirect back to itself.
 
 ```typescript
-// src/app/auth/auth.routes.ts
+// src/app/auth/account.routes.ts
 import type { StaticRoute } from '@zengenti/contensis-react-base';
 import { authPaths } from './auth.config';
 import Login from '~/templates/login/login.template';
 import AccessDenied from '~/templates/accessDenied/accessDenied.template';
 
-const authRoutes: StaticRoute[] = [
+const accountRoutes: StaticRoute[] = [
   { path: authPaths.login, fetchNode: false, component: Login },
   { path: authPaths.accessDenied, fetchNode: false, component: AccessDenied },
 ];
 
-export default authRoutes;
+export default accountRoutes;
 ```
 
-Spread `authRoutes` into your static routes, shown in the next step.
+Spread `accountRoutes` into your static routes, shown in the next step.
 
 ### Add the Site View nodes
 
@@ -226,14 +228,14 @@ Add `requireLogin` with one of the access rules from the config. A shared defaul
 ```typescript
 // src/app/routes/staticRoutes.ts
 import type { StaticRoute } from '@zengenti/contensis-react-base';
-import authRoutes from '~/auth/auth.routes';
+import accountRoutes from '~/auth/account.routes';
 import { access } from '~/auth/auth.config';
 import { MyAccount, StaffDashboard, Notices } from '~/templates';
 
 const staffOnly = { requireLogin: access.staff, fetchNode: false };
 
 const staticRoutes: StaticRoute[] = [
-  ...authRoutes,
+  ...accountRoutes,
 
   // Any signed-in user
   {
@@ -267,7 +269,7 @@ Pages editors create in Site View are gated by content type or by section.
 | Approach          | Gates                                      | Use when                                                   |
 | ----------------- | ------------------------------------------ | ---------------------------------------------------------- |
 | Content type      | Every entry of that type, wherever it sits | A page type is always private, such as a staff policy page |
-| Site View section | Every node under a path, whatever its type | A whole area is private, such as `/staff-hub`              |
+| Site View section | Every node under a path, whatever its type | A whole area is private, such as `/staff`              |
 
 ### By content type
 
@@ -297,33 +299,95 @@ Gating a shared type such as `content` gates every page of that type across the 
 
 ### By Site View section
 
-Two static routes cover the section: its root and everything under it. `fetchNode: true` still loads the node and entry, so the page renders CMS content as normal; `SectionPage` picks the template for the entry's content type.
+Gate a whole route, such as `/staff`, and every page beneath it, whatever content type each page uses. Editors keep adding pages under the section in Site View, and each new page is gated without a code change.
+
+#### The section page
+
+A matched static route renders its own component, not the content type mapping's. So the section needs one component that looks up the entry's content type mapping and renders that template. `RouteLoader` also returns a static route before its own loading and not-found handling, so the component handles both.
+
+```tsx
+// src/app/templates/protectedSection/protectedSection.template.tsx
+import React from 'react';
+import { useSelector } from 'react-redux';
+import type { RouteComponentProps } from '@zengenti/contensis-react-base';
+import { routing } from '@zengenti/contensis-react-base/redux';
+import ContentTypeMappings from '~/routes/ContentTypeMappings';
+import NotFound from '~/pages/NotFound';
+import { PageLoader } from '~/components/pageLoader/pageLoader';
+
+const ProtectedSection = (props: RouteComponentProps) => {
+  const isLoading = useSelector(routing.selectors.selectRouteLoading);
+  const isNotFound = useSelector(routing.selectors.selectIsNotFound);
+
+  if (isLoading) return <PageLoader />;
+
+  const mapping = ContentTypeMappings.find(
+    m => m.contentTypeID === props.contentTypeId
+  );
+  if (isNotFound || !mapping) return <NotFound />;
+
+  const Template = mapping.component;
+  return <Template {...props} />;
+};
+
+export default ProtectedSection;
+```
+
+Point the imports at your project's own mappings, and the same `notFoundComponent` and `loadingComponent` the app passes to `RouteLoader`. A static route component receives the same props as a content type component (`projectId`, `contentTypeId`, `entry`, `mappedEntry`, `isLoggedIn`), so the template renders as it would anywhere else.
+
+#### The section routes
+
+Each section needs two static routes: its root and everything under it. `fetchNode: true` loads the Site View node and its entry as normal. Leave out `entryMapper`: CRB then maps the entry with its content type mapping's `entryMapper`, so each template gets the `mappedEntry` it expects.
 
 ```typescript
-// src/app/routes/sectionRoutes.ts
-import type { StaticRoute } from '@zengenti/contensis-react-base';
-import { access } from '~/auth/auth.config';
-import { SectionPage } from '~/templates';
+// src/app/auth/protected.routes.ts
+import type { RequireLogin, StaticRoute } from '@zengenti/contensis-react-base';
+import { access } from './auth.config';
+import ProtectedSection from '~/templates/protectedSection/protectedSection.template';
 
-const staffHub = '/staff-hub';
+const protectSection = (
+  path: string,
+  requireLogin: RequireLogin
+): StaticRoute[] =>
+  [path, `${path}/*`].map(p => ({
+    path: p,
+    fetchNode: true,
+    requireLogin,
+    component: ProtectedSection,
+  }));
 
-export const sectionRoutes: StaticRoute[] = [
-  {
-    path: staffHub,
-    fetchNode: true,
-    requireLogin: access.staff,
-    component: SectionPage,
-  },
-  {
-    path: `${staffHub}/*`,
-    fetchNode: true,
-    requireLogin: access.staff,
-    component: SectionPage,
-  },
+const protectedRoutes: StaticRoute[] = [
+  ...protectSection('/staff', access.staff),
+  ...protectSection('/students', access.student),
+  ...protectSection('/externals', access.external),
+];
+
+export default protectedRoutes;
+```
+
+Spread them into your static routes next to `accountRoutes`, above any catch-all routes:
+
+```typescript
+// src/app/routes/staticRoutes.ts
+import accountRoutes from '~/auth/account.routes';
+import protectedRoutes from '~/auth/protected.routes';
+
+const staticRoutes: StaticRoute[] = [
+  ...accountRoutes,
+  ...protectedRoutes,
+  // ...the project's existing routes
 ];
 ```
 
-The content type mapping still decides which component renders, and its own `requireLogin` applies too. If the mapping has none, a signed-in user outside the section's groups sees the page rendered by the mapping until the browser redirects them to access denied.
+Matching is by path segment, so `/staff/*` gates `/staff/policies` but not `/staff-directory`. Each section's root, such as `/staff`, needs a Site View node with its renderer set to the site's Block, as does every page editors add beneath it.
+
+Gate a section with static routes, not by returning `requireLogin` from `withEvents.onRouteLoaded`. That return value triggers the redirects, but `RouteLoader` only checks a static route's or content type mapping's `requireLogin` before it renders, so the page would render for a signed-out visitor, including on the server.
+
+#### What the section gate does not hide
+
+As with every gated route, the entry is still in the page source; see [How it works](#1-how-it-works).
+
+A signed-in user outside the section's groups fails the static route's check, and `RouteLoader` falls back to the content type mapping. If the mapping has no `requireLogin`, the page renders until the browser redirects them to access denied. Close that gap only by also gating the content types, which gates them everywhere on the site.
 
 When a static route and a content type mapping both set `requireLogin`, CRB lets the user in if they match either list. A user who matches only the mapping's groups sees the mapping's component rather than the static route's.
 
@@ -342,6 +406,8 @@ Run these checks on each site once setup is done. The _Wrong password_ and _Sepa
 | Right group, in-site navigation | Reach the page from a link on another page                          | Page renders                                                |
 | Content type gating             | Open entries of the gated type in two different places in Site View | Both gated                                                  |
 | Section gating                  | Open the section's root page and a page two levels down             | Both gated                                                  |
+| Section templates | Open section pages of different content types as an allowed user | Each renders with its own template |
+| Section 404 | Open a path under the section with no Site View node, as an allowed user | The site's 404 page |
 
 ### Each site
 
